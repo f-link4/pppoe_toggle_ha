@@ -74,11 +74,7 @@ if [ "$SSH_RESULT" != "0" ] && [ "$MODE" = "self" ] && [ -n "$PEER_SYNC_IP" ]; t
 fi
 
 echo "Stopping service..."
-if command -v service >/dev/null 2>&1; then
-    service pppoe_toggle_ha stop || true
-else
-    echo "service command not found; skipping service stop"
-fi
+service pppoe_toggle_ha stop || true
 
 echo "Removing SSH key from config.xml..."
 if [ -x /usr/local/sbin/pppoe_toggle_ha ]; then
@@ -96,14 +92,7 @@ if [ -f "$AUTHORIZED_KEYS" ]; then
 fi
 
 echo "Removing from autostart..."
-if command -v sysrc >/dev/null 2>&1; then
-    sysrc -f /etc/rc.conf.local -x pppoe_toggle_ha_enable || true
-else
-    if [ -f /etc/rc.conf.local ]; then
-        awk '!/^[[:space:]]*pppoe_toggle_ha_enable[[:space:]]*[=]/' /etc/rc.conf.local > /etc/rc.conf.local.new \
-            && mv /etc/rc.conf.local.new /etc/rc.conf.local
-    fi
-fi
+sysrc -f /etc/rc.conf.local -x pppoe_toggle_ha_enable || true
 
 echo "Removing files..."
 FILES="
