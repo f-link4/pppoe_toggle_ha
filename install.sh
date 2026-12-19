@@ -19,7 +19,7 @@ cleanup() {
 }
 trap cleanup EXIT
 
-SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+SCRIPT_DIR=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
 BRANCH=main
 SKIP_XMLRPC_DEPLOY=0
 for arg in "$@"; do
