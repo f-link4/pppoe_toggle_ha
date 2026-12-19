@@ -12,7 +12,7 @@ if [ "$(id -u)" != "0" ]; then
     exit 1
 fi
 
-TMPDIR="/tmp/pppoe_toggle_ha"
+TMPDIR=$(mktemp -d /tmp/pppoe_toggle_ha.XXXXXX)
 mkdir -p "$TMPDIR"
 cleanup() {
     rm -rf "$TMPDIR"
