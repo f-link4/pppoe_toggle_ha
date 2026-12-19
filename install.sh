@@ -190,15 +190,9 @@ install -m 0644 -v pppoe_toggle_ha.conf /usr/local/etc/devd/pppoe_toggle_ha.conf
 
 echo ""
 echo "Configuring service..."
-if command -v sysrc >/dev/null 2>&1; then
-    sysrc -f /etc/rc.conf.local pppoe_toggle_ha_enable="YES" || true
-elif [ -f /etc/rc.conf.local ]; then
-    grep -q '^pppoe_toggle_ha_enable' /etc/rc.conf.local || echo 'pppoe_toggle_ha_enable="YES"' >> /etc/rc.conf.local
-fi
-
-if command -v service >/dev/null 2>&1; then
-    service pppoe_toggle_ha start || true
-fi
+sysrc -f /etc/rc.conf.local pppoe_toggle_ha_enable="YES" || true
+service devd restart || true
+service pppoe_toggle_ha start || true
 
 if [ -n "$PEER_SYNC_IP" ] && [ "$SKIP_XMLRPC_DEPLOY" != "1" ]; then
     XMLRPC=$(php -r '
