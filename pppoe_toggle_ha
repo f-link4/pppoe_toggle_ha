@@ -358,8 +358,9 @@ function apply_carp_state(string $state): void
     if ($lock_fp !== false) {
         flock($lock_fp, LOCK_EX);
     }
-    $pppoe_state = pppoe_state($ifkey);
-    switch ($state) {
+    try {
+        $pppoe_state = pppoe_state($ifkey);
+        switch ($state) {
         case 'MASTER':
             if (!$pppoe_state['active']) {
                 if (mwexec("/sbin/ifconfig " . escapeshellarg($real_iface) . " up") !== 0) {
@@ -412,11 +413,13 @@ function apply_carp_state(string $state): void
         case 'INIT':
         default:
             break;
-    }
-    update_state_file($state, true);
-    if ($lock_fp !== false) {
-        flock($lock_fp, LOCK_UN);
-        fclose($lock_fp);
+        }
+        update_state_file($state, true);
+    } finally {
+        if ($lock_fp !== false) {
+            flock($lock_fp, LOCK_UN);
+            fclose($lock_fp);
+        }
     }
 }
 
