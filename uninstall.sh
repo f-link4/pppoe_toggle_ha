@@ -48,7 +48,7 @@ if [ "$MODE" = "self" ] && [ -n "$PEER_SYNC_IP" ]; then
     echo ""
     echo "Removing on the peer via SSH..."
 
-    if { [ -f "$0" ] && cat "$0" || curl -sfL "https://github.com/f-link4/pppoe_toggle_ha/raw/$BRANCH/uninstall.sh"; } \
+    if curl -sfL https://github.com/f-link4/pppoe_toggle_ha/raw/$BRANCH/uninstall.sh \
       | ssh -T -i /root/.ssh/pppoe_toggle_ha.ssh -o BatchMode=yes -o ConnectTimeout=10 root@"$PEER_SYNC_IP" \
             "cat > /tmp/pt_ssh_uninstall.sh && PT_PEER_MODE=1 sh /tmp/pt_ssh_uninstall.sh >/dev/null 2>&1; RC=\$?; rm -f /tmp/pt_ssh_uninstall.sh; exit \$RC"; then
         echo "  Successfully removed on peer $PEER_SYNC_IP"
@@ -105,7 +105,6 @@ FILES="
 /root/.ssh/pppoe_toggle_ha.ssh
 /tmp/pppoe_toggle_ha.state
 /tmp/pppoe_toggle_ha.cooldown
-/tmp/pppoe_toggle_ha.lock
 "
 for f in $FILES; do
     if [ -e "$f" ]; then

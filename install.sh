@@ -12,16 +12,17 @@ if [ "$(id -u)" != "0" ]; then
     exit 1
 fi
 
-TMPDIR=$(mktemp -d /tmp/pppoe_toggle_ha.XXXXXX)
+TMPDIR="/tmp/pppoe_toggle_ha"
 mkdir -p "$TMPDIR"
 cleanup() {
     rm -rf "$TMPDIR"
 }
 trap cleanup EXIT
 
-SCRIPT_DIR=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
-BRANCH=main
+cd "$TMPDIR" || exit 1
+
 SKIP_XMLRPC_DEPLOY=0
+BRANCH=main
 for arg in "$@"; do
     case "$arg" in
         --no-deploy) SKIP_XMLRPC_DEPLOY=1 ;;
@@ -30,29 +31,13 @@ for arg in "$@"; do
     esac
 done
 ARCHIVE="${BRANCH}.tar.gz"
-ZIP_FILE="pppoe_toggle_ha-${BRANCH}.zip"
-PKG_DIR="pppoe_toggle_ha-${BRANCH}"
 
-if [ -f "$SCRIPT_DIR/pppoe_toggle_ha" ] && [ -f "$SCRIPT_DIR/pppoe_toggle_ha.rc" ]; then
-    echo "Using local directory: $SCRIPT_DIR"
-    mkdir -p "$TMPDIR/$PKG_DIR"
-    cp -Rp "$SCRIPT_DIR/"* "$TMPDIR/$PKG_DIR/"
-    cd "$TMPDIR" && tar -czf "$ARCHIVE" "$PKG_DIR"
-elif [ -f "$TMPDIR/$ZIP_FILE" ] || [ -f "/tmp/$ZIP_FILE" ]; then
-    [ -f "/tmp/$ZIP_FILE" ] && mv "/tmp/$ZIP_FILE" "$TMPDIR/$ZIP_FILE"
-    echo "Using local ZIP: $TMPDIR/$ZIP_FILE"
-    cd "$TMPDIR" && tar -xf "$ZIP_FILE"
-    EXTRACTED_DIR=$(tar -tf "$ZIP_FILE" | head -1 | cut -f1 -d"/")
-    [ "$EXTRACTED_DIR" != "$PKG_DIR" ] && mv "$EXTRACTED_DIR" "$PKG_DIR"
-    tar -czf "$ARCHIVE" "$PKG_DIR"
-elif [ -f "$TMPDIR/$ARCHIVE" ] || [ -f "/tmp/$ARCHIVE" ]; then
-    [ -f "/tmp/$ARCHIVE" ] && mv "/tmp/$ARCHIVE" "$TMPDIR/$ARCHIVE"
-    echo "Using local archive: $TMPDIR/$ARCHIVE"
-    cd "$TMPDIR" || exit 1
+if [ -f "$ARCHIVE" ]; then
+    echo "Using pre-loaded archive: $TMPDIR/$ARCHIVE"
 else
-    cd "$TMPDIR" || exit 1
     echo "Downloading PPPoE Toggle HA from GitHub..."
-    if ! curl -sL -o "$ARCHIVE" "https://github.com/f-link4/pppoe_toggle_ha/archive/$ARCHIVE" || [ ! -s "$ARCHIVE" ]; then
+    curl -sL -o "$ARCHIVE" "https://github.com/f-link4/pppoe_toggle_ha/archive/$ARCHIVE"
+    if [ $? -ne 0 ] || [ ! -s "$ARCHIVE" ]; then
         echo "Failed to download from GitHub"
         exit 1
     fi
