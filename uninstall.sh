@@ -123,6 +123,8 @@ for f in $FILES; do
     fi
 done
 
+service devd restart || true
+
 echo "======================================================================"
 echo "  PPPoE Toggle HA uninstalled successfully!"
 echo "======================================================================"
