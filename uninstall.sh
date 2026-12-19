@@ -105,6 +105,7 @@ FILES="
 /root/.ssh/pppoe_toggle_ha.ssh
 /tmp/pppoe_toggle_ha.state
 /tmp/pppoe_toggle_ha.cooldown
+/tmp/pppoe_toggle_ha.lock
 "
 for f in $FILES; do
     if [ -e "$f" ]; then
