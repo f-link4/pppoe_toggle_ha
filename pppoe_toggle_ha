@@ -366,29 +366,30 @@ function apply_carp_state(string $state, bool $is_reconcile = false): void
                 if (mwexec("/sbin/ifconfig " . escapeshellarg($real_iface) . " up") !== 0) {
                     exit(1);
                 }
-                if (wait_for_wan_ip(4)) {
-                    interface_dhcpv6_configure($real_iface, $config['interfaces'][$ifkey], true);
-                } else {
+                if (!wait_for_wan_ip(4)) {
                     exit(1);
                 }
+            }
+            if (!pppoe_state($ifkey)['ipv6state']) {
+                interface_dhcpv6_configure($real_iface, $config['interfaces'][$ifkey], true);
                 if (!wait_for_wan_ip(6)) {
                     interface_dhcpv6_configure($real_iface, $config['interfaces'][$ifkey], true);
                 }
-                if ($toggle_wan_gui && !$is_enabled) {
-                    $config['interfaces'][$ifkey]['enable'] = '1';
-                    write_config("enable interface '{$ifkey}' due CARP event '{$state}'", false);
-                    //interface_configure($ifkey);
-                }
-                if (wait_for_wan_ip(6)) {
-                    manage_dhcpdv6('enable');
-                }
-                if ($conn === 'conn') {
-                    if (!wait_for_conn()) {
-                        exit(1);
-                    }
-                }
-                mwexec("/usr/local/sbin/pppoe_toggle_ha_master.sh");
             }
+            if ($toggle_wan_gui && !$is_enabled) {
+                $config['interfaces'][$ifkey]['enable'] = '1';
+                write_config("enable interface '{$ifkey}' due CARP event '{$state}'", false);
+                //interface_configure($ifkey);
+            }
+            if (wait_for_wan_ip(6)) {
+                manage_dhcpdv6('enable');
+            }
+            if ($conn === 'conn') {
+                if (!wait_for_conn()) {
+                    exit(1);
+                }
+            }
+            mwexec("/usr/local/sbin/pppoe_toggle_ha_master.sh");
             break;
         case 'BACKUP':
             if (!$is_reconcile && !file_exists($state_file)) {
