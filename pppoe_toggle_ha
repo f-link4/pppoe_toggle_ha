@@ -351,9 +351,9 @@ function update_state_file(string $state, bool $write = false): bool
     return $changed;
 }
 
-function apply_carp_state(string $state): void
+function apply_carp_state(string $state, bool $is_reconcile = false): void
 {
-    global $config, $conn, $ifkey, $real_iface, $is_enabled, $toggle_wan_gui;
+    global $config, $conn, $ifkey, $real_iface, $is_enabled, $toggle_wan_gui, $state_file;
     $lock_fp = fopen('/tmp/pppoe_toggle_ha.lock', 'c');
     if ($lock_fp !== false) {
         flock($lock_fp, LOCK_EX);
@@ -391,6 +391,9 @@ function apply_carp_state(string $state): void
             }
             break;
         case 'BACKUP':
+            if (!$is_reconcile && !file_exists($state_file)) {
+                break;
+            }
             if ($pppoe_state['active']) {
                 manage_dhcpdv6('disable');
                 if ($toggle_wan_gui && $is_enabled) {
@@ -640,7 +643,7 @@ $pppoe_state = pppoe_state($ifkey);
 $is_enabled = isset($config['interfaces'][$ifkey]['enable']);
 
 if (isset($argv[1]) && strtoupper($argv[1]) === 'RECONCILE') {
-    apply_carp_state($carp_state);
+    apply_carp_state($carp_state, true);
     exit(0);
 }
 if (isset($argv[1]) && strtoupper($argv[1]) === 'CLEAR') {
@@ -696,7 +699,7 @@ if ($vhidX !== $vhid) {
 if (!update_state_file($type)) {
     exit(0);
 }
-if (cooldown()) {
+if ($type !== 'MASTER' && cooldown()) {
     exit(0);
 }
 apply_carp_state($type);
