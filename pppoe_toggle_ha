@@ -371,12 +371,12 @@ function apply_carp_state(string $state, bool $is_reconcile = false): void
                 }
             }
             if (!pppoe_state($ifkey)['ipv6state']) {
-                interface_dhcpv6_configure($real_iface, $config['interfaces'][$ifkey], true);
+                interface_dhcpv6_configure($ifkey, $config['interfaces'][$ifkey]);
                 if (!wait_for_wan_ip(6)) {
                     if (file_exists('/var/run/dhcp6c.pid')) {
                         killbypid('/var/run/dhcp6c.pid');
                     }
-                    interface_dhcpv6_configure($real_iface, $config['interfaces'][$ifkey], true);
+                    interface_dhcpv6_configure($ifkey, $config['interfaces'][$ifkey]);
                 }
             }
             if ($toggle_wan_gui && !$is_enabled) {
