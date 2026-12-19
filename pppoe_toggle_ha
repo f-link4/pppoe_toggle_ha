@@ -353,7 +353,12 @@ function update_state_file(string $state, bool $write = false): bool
 
 function apply_carp_state(string $state): void
 {
-    global $config, $conn, $ifkey, $real_iface, $pppoe_state, $is_enabled, $toggle_wan_gui;
+    global $config, $conn, $ifkey, $real_iface, $is_enabled, $toggle_wan_gui;
+    $lock_fp = fopen('/tmp/pppoe_toggle_ha.lock', 'c');
+    if ($lock_fp !== false) {
+        flock($lock_fp, LOCK_EX);
+    }
+    $pppoe_state = pppoe_state($ifkey);
     switch ($state) {
         case 'MASTER':
             if (!$pppoe_state['active']) {
@@ -409,6 +414,10 @@ function apply_carp_state(string $state): void
             break;
     }
     update_state_file($state, true);
+    if ($lock_fp !== false) {
+        flock($lock_fp, LOCK_UN);
+        fclose($lock_fp);
+    }
 }
 
 function resolve_peer(): array
